@@ -6,51 +6,46 @@
   <title>Baustellen-Ordner</title>
   <style>
     body { font-family: system-ui, -apple-system, sans-serif; max-width: 900px; margin: 0 auto; padding: 16px; background: #111; color: #eee; }
-    h1 { color: #f5a623; font-size: 1.8rem; }
+    h1 { color: #f5a623; }
     .card { background: #1e1e1e; padding: 16px; border-radius: 12px; margin: 12px 0; }
-    button, select, input { padding: 12px; margin: 6px 0; font-size: 16px; border-radius: 8px; border: none; }
-    button { background: #f5a623; color: #000; font-weight: 600; cursor: pointer; width: 100%; }
-    input, select { background: #333; color: #fff; width: 100%; box-sizing: border-box; }
-    .result { background: #2a2a2a; padding: 12px; border-left: 4px solid #f5a623; margin-top: 12px; border-radius: 6px; white-space: pre-wrap; font-size: 15px; }
-    table { width: 100%; border-collapse: collapse; margin-top: 10px; font-size: 14px; }
-    th, td { padding: 8px; text-align: left; border-bottom: 1px solid #333; }
+    button, select, input, textarea { padding: 12px; margin: 6px 0; font-size: 16px; border-radius: 8px; border: none; width: 100%; box-sizing: border-box; }
+    button { background: #f5a623; color: #000; font-weight: 600; cursor: pointer; }
+    input, select, textarea { background: #333; color: #fff; }
+    .result { background: #2a2a2a; padding: 12px; border-left: 4px solid #f5a623; margin-top: 12px; border-radius: 6px; white-space: pre-wrap; }
     .tabs { display: flex; gap: 8px; margin-bottom: 12px; flex-wrap: wrap; }
     .tab { padding: 8px 12px; background: #333; border-radius: 6px; cursor: pointer; }
     .tab.active { background: #f5a623; color: #000; }
+    .check-item { display: flex; align-items: center; gap: 8px; margin: 6px 0; }
   </style>
 </head>
 <body>
   <h1>Baustellen-Ordner</h1>
-  <p>Offline-Kalkulation mit starkem Arbeitszeit-Fokus.</p>
+  <p>Offline-Kalkulation, Zeiterfassung, Bautagebuch und mehr.</p>
 
   <div class="tabs">
     <div class="tab active" onclick="showTab('kalk')">Kalkulation</div>
     <div class="tab" onclick="showTab('zeit')">Zeiterfassung</div>
-    <div class="tab" onclick="showTab('nach')">Nachkalkulation</div>
-    <div class="tab" onclick="showTab('vorlagen')">Vorlagen</div>
+    <div class="tab" onclick="showTab('tagebuch')">Bautagebuch</div>
+    <div class="tab" onclick="showTab('check')">Checklisten</div>
+    <div class="tab" onclick="showTab('bim')">BIM</div>
   </div>
 
   <div id="kalk">
     <div class="card">
       <h2>Fliesen</h2>
-      <label>Fläche (m²)</label>
-      <input type="number" id="fliesenFl" value="8" step="0.1">
+      <input type="number" id="fliesenFl" value="8" placeholder="Fläche m²">
       <button onclick="calcFliesen()">Berechnen</button>
       <div id="fliesenResult" class="result"></div>
     </div>
-
     <div class="card">
       <h2>Mauerwerk</h2>
-      <label>Fläche (m²)</label>
-      <input type="number" id="mauerFl" value="20" step="0.1">
-      <label>Format</label>
+      <input type="number" id="mauerFl" value="20" placeholder="Fläche m²">
       <select id="mauerFormat">
         <option value="52|18|0.80|0.40">NF</option>
         <option value="68|15|0.85|0.45">DF</option>
         <option value="33|22|0.60|0.30">2DF</option>
         <option value="26|25|0.55|0.28">3DF</option>
         <option value="17|27|0.45|0.22">4DF</option>
-        <option value="14|30|0.40|0.20">5DF</option>
         <option value="16|9|0.40|0.20">Poroton</option>
         <option value="50|14|1.00|0.50">Klinker NF</option>
         <option value="10|6|0.35|0.18">Planelemente</option>
@@ -58,65 +53,74 @@
       <button onclick="calcMauer()">Berechnen</button>
       <div id="mauerResult" class="result"></div>
     </div>
-
-    <div class="card">
-      <h2>Trockenbau / Dach / Stahlbeton</h2>
-      <p>Weitere Positionen wie zuvor verfügbar.</p>
-      <button onclick="alert('Bereits in vorheriger Version enthalten – wird erweitert.')">Weitere Berechnungen</button>
-    </div>
   </div>
 
   <div id="zeit" style="display:none">
     <div class="card">
       <h2>Ist-Zeiterfassung</h2>
-      <label>Projekt</label>
-      <input type="text" id="zeitProjekt" placeholder="z.B. Bad Müller">
-      <label>Datum</label>
+      <input type="text" id="zeitProjekt" placeholder="Projekt">
       <input type="date" id="zeitDatum">
-      <label>Stunden</label>
-      <input type="number" id="zeitStunden" step="0.5" placeholder="8">
-      <label>Tätigkeit</label>
-      <input type="text" id="zeitTaetigkeit" placeholder="z.B. Fliesen verlegen">
-      <button onclick="saveZeit()">Zeit speichern</button>
-      <div id="zeitListe" class="result">Noch keine Zeiten erfasst.</div>
+      <input type="number" id="zeitStunden" step="0.5" placeholder="Stunden">
+      <input type="text" id="zeitTaetigkeit" placeholder="Tätigkeit">
+      <button onclick="saveZeit()">Speichern</button>
+      <div id="zeitListe" class="result">Noch keine Zeiten.</div>
     </div>
   </div>
 
-  <div id="nach" style="display:none">
+  <div id="tagebuch" style="display:none">
     <div class="card">
-      <h2>Nachkalkulation (Plan vs. Ist)</h2>
-      <table>
-        <tr><th>Position</th><th>Plan-Stunden</th><th>Ist-Stunden</th><th>Differenz</th></tr>
-        <tr><td>Fliesen Bad</td><td>7,6 h</td><td>8,5 h</td><td style="color:#f55">+0,9 h</td></tr>
-        <tr><td>Trockenbau</td><td>11,0 h</td><td>10,0 h</td><td style="color:#5f5">-1,0 h</td></tr>
-        <tr><td>Mauerwerk</td><td>24,0 h</td><td>26,0 h</td><td style="color:#f55">+2,0 h</td></tr>
-      </table>
-      <p style="margin-top:12px;">Gesamt: Plan 42,6 h | Ist 44,5 h | <strong>+1,9 h</strong></p>
+      <h2>Bautagebuch</h2>
+      <input type="date" id="tbDatum">
+      <textarea id="tbText" rows="4" placeholder="Was wurde heute gemacht? Wetter, Besonderheiten..."></textarea>
+      <label>Foto hinzufügen (lokal gespeichert als Hinweis)</label>
+      <input type="file" id="tbFoto" accept="image/*">
+      <button onclick="saveTagebuch()">Eintrag speichern</button>
+      <div id="tagebuchListe" class="result">Noch keine Einträge.</div>
     </div>
   </div>
 
-  <div id="vorlagen" style="display:none">
+  <div id="check" style="display:none">
     <div class="card">
-      <h2>Vorlagen</h2>
-      <button onclick="loadVorlage('bad')">Bad-Sanierung (8 m²)</button>
-      <button onclick="loadVorlage('trocken')">Trockenbau-Wand (10 m²)</button>
-      <button onclick="loadVorlage('mauer')">Mauerwerk NF (20 m²)</button>
-      <div id="vorlageResult" class="result"></div>
+      <h2>Checklisten</h2>
+      <h3>Bad-Sanierung</h3>
+      <div class="check-item"><input type="checkbox"> Untergrund vorbereiten</div>
+      <div class="check-item"><input type="checkbox"> Abdichtung</div>
+      <div class="check-item"><input type="checkbox"> Fliesen verlegen</div>
+      <div class="check-item"><input type="checkbox"> Verfugen</div>
+      <div class="check-item"><input type="checkbox"> Silikon</div>
+      <h3>Trockenbau-Wand</h3>
+      <div class="check-item"><input type="checkbox"> Ständerwerk</div>
+      <div class="check-item"><input type="checkbox"> Dämmung</div>
+      <div class="check-item"><input type="checkbox"> Beplankung</div>
+      <div class="check-item"><input type="checkbox"> Spachteln</div>
+    </div>
+  </div>
+
+  <div id="bim" style="display:none">
+    <div class="card">
+      <h2>BIM-Unterstützung (Basis)</h2>
+      <p>Leichte Integration für BIM-Daten.</p>
+      <input type="text" id="bimProjekt" placeholder="BIM-Projektname / IFC-Referenz">
+      <textarea id="bimNotiz" rows="3" placeholder="Notizen zu Mengen aus BIM-Modell (z.B. Wandflächen aus IFC)"></textarea>
+      <button onclick="saveBIM()">BIM-Notiz speichern</button>
+      <div id="bimListe" class="result">Noch keine BIM-Notizen.</div>
+      <p style="font-size:14px; color:#aaa;">Hinweis: Vollständige IFC-Viewer benötigen zusätzliche Bibliotheken. Hier können Mengen und Referenzen manuell übernommen werden.</p>
     </div>
   </div>
 
   <div class="card">
-    <h2>Verbesserungsvorschlag</h2>
-    <a href="mailto:ingo@example.com?subject=Verbesserungsvorschlag%20Baustellen-Ordner" style="color:#f5a623;">Verbesserungsvorschlag senden</a>
+    <a href="mailto:ingo@example.com?subject=Verbesserungsvorschlag" style="color:#f5a623;">Verbesserungsvorschlag senden</a>
   </div>
 
   <script>
     let zeiten = JSON.parse(localStorage.getItem('zeiten') || '[]');
+    let tagebuch = JSON.parse(localStorage.getItem('tagebuch') || '[]');
+    let bimNotizen = JSON.parse(localStorage.getItem('bim') || '[]');
 
     function showTab(tab) {
       document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
       event.target.classList.add('active');
-      ['kalk','zeit','nach','vorlagen'].forEach(id => {
+      ['kalk','zeit','tagebuch','check','bim'].forEach(id => {
         document.getElementById(id).style.display = id === tab ? 'block' : 'none';
       });
     }
@@ -129,37 +133,50 @@
 
     function calcMauer() {
       const fl = parseFloat(document.getElementById('mauerFl').value) || 0;
-      const parts = document.getElementById('mauerFormat').value.split('|').map(Number);
-      const stunden = (fl * (parts[2] + parts[3])).toFixed(1);
-      document.getElementById('mauerResult').innerHTML = `Fläche: ${fl} m²\nSteine: ${Math.ceil(fl*parts[0]*1.06)}\nMörtel: ${(fl*parts[1]).toFixed(0)} kg\nArbeitszeit: ${stunden} h\nArbeitstage: ca. ${(stunden/8).toFixed(1)}\nLohn: ${(fl*parts[2]*48 + fl*parts[3]*32).toFixed(0)} €`;
+      const p = document.getElementById('mauerFormat').value.split('|').map(Number);
+      const stunden = (fl * (p[2]+p[3])).toFixed(1);
+      document.getElementById('mauerResult').innerHTML = `Fläche: ${fl} m²\nSteine: ${Math.ceil(fl*p[0]*1.06)}\nMörtel: ${(fl*p[1]).toFixed(0)} kg\nArbeitszeit: ${stunden} h\nLohn: ${(fl*p[2]*48 + fl*p[3]*32).toFixed(0)} €`;
     }
 
     function saveZeit() {
-      const eintrag = {
+      zeiten.push({
         projekt: document.getElementById('zeitProjekt').value,
         datum: document.getElementById('zeitDatum').value,
         stunden: document.getElementById('zeitStunden').value,
         taetigkeit: document.getElementById('zeitTaetigkeit').value
-      };
-      zeiten.push(eintrag);
+      });
       localStorage.setItem('zeiten', JSON.stringify(zeiten));
       renderZeiten();
     }
-
     function renderZeiten() {
-      const list = zeiten.map(z => `${z.datum} | ${z.projekt} | ${z.stunden} h | ${z.taetigkeit}`).join('\n');
-      document.getElementById('zeitListe').innerHTML = list || 'Noch keine Zeiten erfasst.';
+      document.getElementById('zeitListe').innerHTML = zeiten.map(z => `${z.datum} | ${z.projekt} | ${z.stunden}h | ${z.taetigkeit}`).join('\n') || 'Noch keine Zeiten.';
     }
 
-    function loadVorlage(typ) {
-      let text = '';
-      if (typ === 'bad') text = 'Bad-Sanierung 8 m²\n- Fliesen Wand + Boden\n- Arbeitszeit ca. 16 h\n- Material: Kleber, Fuge, Abdichtung';
-      if (typ === 'trocken') text = 'Trockenbau-Wand 10 m²\n- Ständerwerk + Beplankung + Spachteln\n- Arbeitszeit ca. 11 h';
-      if (typ === 'mauer') text = 'Mauerwerk NF 20 m²\n- Steine + Mörtel\n- Arbeitszeit Maurer + Helfer ca. 24 h';
-      document.getElementById('vorlageResult').innerHTML = text;
+    function saveTagebuch() {
+      const foto = document.getElementById('tbFoto').files[0];
+      tagebuch.push({
+        datum: document.getElementById('tbDatum').value,
+        text: document.getElementById('tbText').value,
+        foto: foto ? foto.name : 'kein Foto'
+      });
+      localStorage.setItem('tagebuch', JSON.stringify(tagebuch));
+      renderTagebuch();
+    }
+    function renderTagebuch() {
+      document.getElementById('tagebuchListe').innerHTML = tagebuch.map(t => `${t.datum}: ${t.text} (${t.foto})`).join('\n\n') || 'Noch keine Einträge.';
+    }
+
+    function saveBIM() {
+      bimNotizen.push({
+        projekt: document.getElementById('bimProjekt').value,
+        notiz: document.getElementById('bimNotiz').value
+      });
+      localStorage.setItem('bim', JSON.stringify(bimNotizen));
+      document.getElementById('bimListe').innerHTML = bimNotizen.map(b => `${b.projekt}: ${b.notiz}`).join('\n\n') || 'Noch keine BIM-Notizen.';
     }
 
     renderZeiten();
+    renderTagebuch();
   </script>
 </body>
 </html>
