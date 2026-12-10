@@ -5,17 +5,19 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Baustellen-Ordner</title>
   <style>
-    body { font-family: system-ui, sans-serif; max-width: 800px; margin: 0 auto; padding: 20px; background: #111; color: #eee; }
+    body { font-family: system-ui, sans-serif; max-width: 900px; margin: 0 auto; padding: 20px; background: #111; color: #eee; }
     h1 { color: #f5a623; }
     .card { background: #222; padding: 15px; border-radius: 8px; margin: 15px 0; }
     button, select, input { padding: 10px; margin: 5px 0; font-size: 16px; }
-    button { background: #f5a623; border: none; border-radius: 6px; cursor: pointer; }
-    .result { background: #1a1a1a; padding: 10px; border-left: 4px solid #f5a623; margin-top: 10px; }
+    button { background: #f5a623; border: none; border-radius: 6px; cursor: pointer; color: #000; }
+    .result { background: #1a1a1a; padding: 10px; border-left: 4px solid #f5a623; margin-top: 10px; white-space: pre-wrap; }
+    table { width: 100%; border-collapse: collapse; margin-top: 10px; }
+    th, td { padding: 8px; text-align: left; border-bottom: 1px solid #333; }
   </style>
 </head>
 <body>
   <h1>Baustellen-Ordner</h1>
-  <p>Kalkulation mit Fokus auf Arbeitszeit – alle Preise und Leistungswerte anpassbar.</p>
+  <p>Kalkulation mit Fokus auf Arbeitszeit – alle Werte anpassbar.</p>
 
   <div class="card">
     <h2>Fliesen</h2>
@@ -29,13 +31,18 @@
     <label>Fläche (m²): <input type="number" id="mauerFl" value="20" step="0.1"></label><br>
     <label>Format:
       <select id="mauerFormat">
-        <option value="52|18|0.8|0.4">NF</option>
+        <option value="52|18|0.80|0.40">NF</option>
         <option value="68|15|0.85|0.45">DF</option>
-        <option value="33|22|0.6|0.3">2DF</option>
+        <option value="33|22|0.60|0.30">2DF</option>
         <option value="26|25|0.55|0.28">3DF</option>
         <option value="17|27|0.45|0.22">4DF</option>
-        <option value="16|9|0.4|0.2">Poroton</option>
-        <option value="50|14|1.0|0.5">Klinker NF</option>
+        <option value="14|30|0.40|0.20">5DF</option>
+        <option value="16|9|0.40|0.20">Poroton T12-T16</option>
+        <option value="50|14|1.00|0.50">Klinker NF</option>
+        <option value="65|13|1.05|0.52">Klinker DF</option>
+        <option value="33|20|0.58|0.29">Kalksandstein 2DF</option>
+        <option value="17|25|0.42|0.21">Kalksandstein 4DF</option>
+        <option value="10|6|0.35|0.18">Planelemente</option>
       </select>
     </label><br>
     <button onclick="calcMauer()">Berechnen</button>
@@ -57,6 +64,30 @@
   </div>
 
   <div class="card">
+    <h2>Stahlbeton</h2>
+    <label>Volumen (m³): <input type="number" id="betonVol" value="15" step="0.1"></label><br>
+    <label>Festigkeitsklasse:
+      <select id="betonKlasse">
+        <option value="120">C20/25</option>
+        <option value="128" selected>C25/30</option>
+        <option value="138">C30/37</option>
+      </select>
+    </label><br>
+    <button onclick="calcBeton()">Berechnen</button>
+    <div id="betonResult" class="result"></div>
+  </div>
+
+  <div class="card">
+    <h2>Plantafel (Übersicht)</h2>
+    <table>
+      <tr><th>Projekt</th><th>Fortschritt</th><th>Stunden</th><th>Kosten</th><th>Gewinn</th></tr>
+      <tr><td>Bad Müller</td><td>45 %</td><td>18,5 h</td><td>2.072 €</td><td>778 €</td></tr>
+      <tr><td>Trennwand EG</td><td>70 %</td><td>11,2 h</td><td>884 €</td><td>316 €</td></tr>
+      <tr><td>Dach Sanierung</td><td>30 %</td><td>45 h</td><td>3.200 €</td><td>1.600 €</td></tr>
+    </table>
+  </div>
+
+  <div class="card">
     <h2>Verbesserungsvorschlag</h2>
     <a href="mailto:ingo@example.com?subject=Verbesserungsvorschlag%20Baustellen-Ordner&body=Gewerk:%20%0A%0AVorschlag:%20%0A%0AGesendet%20aus%20der%20App" style="color:#f5a623;">Verbesserungsvorschlag senden</a>
   </div>
@@ -71,14 +102,7 @@
       const fuge = (fl * 0.6).toFixed(1);
       const stunden = (fl * 0.95).toFixed(1);
       const lohn = (stunden * stundensatz).toFixed(0);
-      document.getElementById('fliesenResult').innerHTML = `
-        Fliesen: ${steine} Stück<br>
-        Kleber: ${kleber} kg<br>
-        Fugenmörtel: ${fuge} kg<br>
-        <strong>Arbeitszeit: ${stunden} h</strong><br>
-        Arbeitstage: ca. ${(stunden/8).toFixed(1)} Tage<br>
-        Lohnkosten: ${lohn} €
-      `;
+      document.getElementById('fliesenResult').innerHTML = `Fliesen: ${steine} Stück\nKleber: ${kleber} kg\nFugenmörtel: ${fuge} kg\nArbeitszeit: ${stunden} h\nArbeitstage: ca. ${(stunden/8).toFixed(1)} Tage\nLohnkosten: ${lohn} €`;
     }
 
     function calcMauer() {
@@ -90,15 +114,7 @@
       const stundenH = (fl * helferH).toFixed(1);
       const gesamtH = (parseFloat(stundenM) + parseFloat(stundenH)).toFixed(1);
       const lohn = (stundenM * 48 + stundenH * 32).toFixed(0);
-      document.getElementById('mauerResult').innerHTML = `
-        Steine: ${steine} Stück<br>
-        Mörtel: ${moertelKg} kg<br>
-        Arbeitszeit Maurer: ${stundenM} h<br>
-        Arbeitszeit Helfer: ${stundenH} h<br>
-        <strong>Gesamt: ${gesamtH} h</strong><br>
-        Arbeitstage: ca. ${(gesamtH/8).toFixed(1)} Tage<br>
-        Lohnkosten: ${lohn} €
-      `;
+      document.getElementById('mauerResult').innerHTML = `Steine: ${steine} Stück\nMörtel: ${moertelKg} kg\nArbeitszeit Maurer: ${stundenM} h\nArbeitszeit Helfer: ${stundenH} h\nGesamt: ${gesamtH} h\nArbeitstage: ca. ${(gesamtH/8).toFixed(1)} Tage\nLohnkosten: ${lohn} €`;
     }
 
     function calcTB() {
@@ -108,14 +124,7 @@
       const daemmung = (fl * 0.92).toFixed(1);
       const stunden = (fl * 1.1).toFixed(1);
       const lohn = (stunden * stundensatz).toFixed(0);
-      document.getElementById('tbResult').innerHTML = `
-        Platten: ${platten} m²<br>
-        Schrauben: ${schrauben} Stück<br>
-        Dämmung: ${daemmung} m²<br>
-        <strong>Arbeitszeit: ${stunden} h</strong><br>
-        Arbeitstage: ca. ${(stunden/8).toFixed(1)} Tage<br>
-        Lohnkosten: ${lohn} €
-      `;
+      document.getElementById('tbResult').innerHTML = `Platten: ${platten} m²\nSchrauben: ${schrauben} Stück\nDämmung: ${daemmung} m²\nArbeitszeit: ${stunden} h\nArbeitstage: ca. ${(stunden/8).toFixed(1)} Tage\nLohnkosten: ${lohn} €`;
     }
 
     function calcDach() {
@@ -126,15 +135,19 @@
       const daemmung = (fl * 1.05).toFixed(0);
       const stunden = (fl * 0.9).toFixed(0);
       const lohn = (stunden * 52).toFixed(0);
-      document.getElementById('dachResult').innerHTML = `
-        Ziegel: ${ziegel} Stück<br>
-        Lattung: ${lattung} lfm<br>
-        Unterspannbahn: ${unterspann} m²<br>
-        Dämmung: ${daemmung} m²<br>
-        <strong>Arbeitszeit: ${stunden} h</strong><br>
-        Arbeitstage: ca. ${(stunden/8).toFixed(1)} Tage<br>
-        Lohnkosten: ${lohn} €
-      `;
+      document.getElementById('dachResult').innerHTML = `Ziegel: ${ziegel} Stück\nLattung: ${lattung} lfm\nUnterspannbahn: ${unterspann} m²\nDämmung: ${daemmung} m²\nArbeitszeit: ${stunden} h\nArbeitstage: ca. ${(stunden/8).toFixed(1)} Tage\nLohnkosten: ${lohn} €`;
+    }
+
+    function calcBeton() {
+      const vol = parseFloat(document.getElementById('betonVol').value) || 0;
+      const preis = parseFloat(document.getElementById('betonKlasse').value);
+      const beton = (vol * 1.05).toFixed(1);
+      const eisen = Math.ceil(vol * 120);
+      const schalung = Math.ceil(vol * 8);
+      const stunden = (vol * 7.5).toFixed(0);
+      const lohn = (stunden * 50).toFixed(0);
+      const material = (beton * preis + eisen * 1.1).toFixed(0);
+      document.getElementById('betonResult').innerHTML = `Beton: ${beton} m³\nEisen: ${eisen} kg\nSchalung: ca. ${schalung} m²\nArbeitszeit: ${stunden} h\nArbeitstage: ca. ${(stunden/8).toFixed(1)} Tage\nLohnkosten: ${lohn} €\nMaterialkosten: ca. ${material} €`;
     }
   </script>
 </body>
