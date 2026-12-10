@@ -1,0 +1,141 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Baustellen-Ordner</title>
+  <style>
+    body { font-family: system-ui, sans-serif; max-width: 800px; margin: 0 auto; padding: 20px; background: #111; color: #eee; }
+    h1 { color: #f5a623; }
+    .card { background: #222; padding: 15px; border-radius: 8px; margin: 15px 0; }
+    button, select, input { padding: 10px; margin: 5px 0; font-size: 16px; }
+    button { background: #f5a623; border: none; border-radius: 6px; cursor: pointer; }
+    .result { background: #1a1a1a; padding: 10px; border-left: 4px solid #f5a623; margin-top: 10px; }
+  </style>
+</head>
+<body>
+  <h1>Baustellen-Ordner</h1>
+  <p>Kalkulation mit Fokus auf Arbeitszeit – alle Preise und Leistungswerte anpassbar.</p>
+
+  <div class="card">
+    <h2>Fliesen</h2>
+    <label>Fläche (m²): <input type="number" id="fliesenFl" value="8" step="0.1"></label><br>
+    <button onclick="calcFliesen()">Berechnen</button>
+    <div id="fliesenResult" class="result"></div>
+  </div>
+
+  <div class="card">
+    <h2>Mauerwerk</h2>
+    <label>Fläche (m²): <input type="number" id="mauerFl" value="20" step="0.1"></label><br>
+    <label>Format:
+      <select id="mauerFormat">
+        <option value="52|18|0.8|0.4">NF</option>
+        <option value="68|15|0.85|0.45">DF</option>
+        <option value="33|22|0.6|0.3">2DF</option>
+        <option value="26|25|0.55|0.28">3DF</option>
+        <option value="17|27|0.45|0.22">4DF</option>
+        <option value="16|9|0.4|0.2">Poroton</option>
+        <option value="50|14|1.0|0.5">Klinker NF</option>
+      </select>
+    </label><br>
+    <button onclick="calcMauer()">Berechnen</button>
+    <div id="mauerResult" class="result"></div>
+  </div>
+
+  <div class="card">
+    <h2>Trockenbau</h2>
+    <label>Fläche (m²): <input type="number" id="tbFl" value="10" step="0.1"></label><br>
+    <button onclick="calcTB()">Berechnen</button>
+    <div id="tbResult" class="result"></div>
+  </div>
+
+  <div class="card">
+    <h2>Dach</h2>
+    <label>Dachfläche (m²): <input type="number" id="dachFl" value="120" step="1"></label><br>
+    <button onclick="calcDach()">Berechnen</button>
+    <div id="dachResult" class="result"></div>
+  </div>
+
+  <div class="card">
+    <h2>Verbesserungsvorschlag</h2>
+    <a href="mailto:ingo@example.com?subject=Verbesserungsvorschlag%20Baustellen-Ordner&body=Gewerk:%20%0A%0AVorschlag:%20%0A%0AGesendet%20aus%20der%20App" style="color:#f5a623;">Verbesserungsvorschlag senden</a>
+  </div>
+
+  <script>
+    const stundensatz = 48;
+
+    function calcFliesen() {
+      const fl = parseFloat(document.getElementById('fliesenFl').value) || 0;
+      const steine = Math.ceil(fl * 6.25 * 1.08);
+      const kleber = (fl * 4.5).toFixed(1);
+      const fuge = (fl * 0.6).toFixed(1);
+      const stunden = (fl * 0.95).toFixed(1);
+      const lohn = (stunden * stundensatz).toFixed(0);
+      document.getElementById('fliesenResult').innerHTML = `
+        Fliesen: ${steine} Stück<br>
+        Kleber: ${kleber} kg<br>
+        Fugenmörtel: ${fuge} kg<br>
+        <strong>Arbeitszeit: ${stunden} h</strong><br>
+        Arbeitstage: ca. ${(stunden/8).toFixed(1)} Tage<br>
+        Lohnkosten: ${lohn} €
+      `;
+    }
+
+    function calcMauer() {
+      const fl = parseFloat(document.getElementById('mauerFl').value) || 0;
+      const [stProM2, moertel, maurerH, helferH] = document.getElementById('mauerFormat').value.split('|').map(Number);
+      const steine = Math.ceil(fl * stProM2 * 1.06);
+      const moertelKg = (fl * moertel).toFixed(0);
+      const stundenM = (fl * maurerH).toFixed(1);
+      const stundenH = (fl * helferH).toFixed(1);
+      const gesamtH = (parseFloat(stundenM) + parseFloat(stundenH)).toFixed(1);
+      const lohn = (stundenM * 48 + stundenH * 32).toFixed(0);
+      document.getElementById('mauerResult').innerHTML = `
+        Steine: ${steine} Stück<br>
+        Mörtel: ${moertelKg} kg<br>
+        Arbeitszeit Maurer: ${stundenM} h<br>
+        Arbeitszeit Helfer: ${stundenH} h<br>
+        <strong>Gesamt: ${gesamtH} h</strong><br>
+        Arbeitstage: ca. ${(gesamtH/8).toFixed(1)} Tage<br>
+        Lohnkosten: ${lohn} €
+      `;
+    }
+
+    function calcTB() {
+      const fl = parseFloat(document.getElementById('tbFl').value) || 0;
+      const platten = (fl * 1.1).toFixed(1);
+      const schrauben = Math.ceil(fl * 22);
+      const daemmung = (fl * 0.92).toFixed(1);
+      const stunden = (fl * 1.1).toFixed(1);
+      const lohn = (stunden * stundensatz).toFixed(0);
+      document.getElementById('tbResult').innerHTML = `
+        Platten: ${platten} m²<br>
+        Schrauben: ${schrauben} Stück<br>
+        Dämmung: ${daemmung} m²<br>
+        <strong>Arbeitszeit: ${stunden} h</strong><br>
+        Arbeitstage: ca. ${(stunden/8).toFixed(1)} Tage<br>
+        Lohnkosten: ${lohn} €
+      `;
+    }
+
+    function calcDach() {
+      const fl = parseFloat(document.getElementById('dachFl').value) || 0;
+      const ziegel = Math.ceil(fl * 12);
+      const lattung = Math.ceil(fl * 2.3);
+      const unterspann = (fl * 1.12).toFixed(0);
+      const daemmung = (fl * 1.05).toFixed(0);
+      const stunden = (fl * 0.9).toFixed(0);
+      const lohn = (stunden * 52).toFixed(0);
+      document.getElementById('dachResult').innerHTML = `
+        Ziegel: ${ziegel} Stück<br>
+        Lattung: ${lattung} lfm<br>
+        Unterspannbahn: ${unterspann} m²<br>
+        Dämmung: ${daemmung} m²<br>
+        <strong>Arbeitszeit: ${stunden} h</strong><br>
+        Arbeitstage: ca. ${(stunden/8).toFixed(1)} Tage<br>
+        Lohnkosten: ${lohn} €
+      `;
+    }
+  </script>
+</body>
+</html>
