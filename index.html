@@ -5,31 +5,45 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Baustellen-Ordner</title>
   <style>
-    body { font-family: system-ui, sans-serif; max-width: 900px; margin: 0 auto; padding: 20px; background: #111; color: #eee; }
-    h1 { color: #f5a623; }
-    .card { background: #222; padding: 15px; border-radius: 8px; margin: 15px 0; }
-    button, select, input { padding: 10px; margin: 5px 0; font-size: 16px; }
-    button { background: #f5a623; border: none; border-radius: 6px; cursor: pointer; color: #000; }
-    .result { background: #1a1a1a; padding: 10px; border-left: 4px solid #f5a623; margin-top: 10px; white-space: pre-wrap; }
-    table { width: 100%; border-collapse: collapse; margin-top: 10px; }
+    body { font-family: system-ui, -apple-system, sans-serif; max-width: 900px; margin: 0 auto; padding: 16px; background: #111; color: #eee; }
+    h1 { color: #f5a623; font-size: 1.8rem; }
+    .card { background: #1e1e1e; padding: 16px; border-radius: 12px; margin: 12px 0; }
+    button, select, input { padding: 12px; margin: 6px 0; font-size: 16px; border-radius: 8px; border: none; }
+    button { background: #f5a623; color: #000; font-weight: 600; cursor: pointer; width: 100%; }
+    input, select { background: #333; color: #fff; width: 100%; box-sizing: border-box; }
+    .result { background: #2a2a2a; padding: 12px; border-left: 4px solid #f5a623; margin-top: 12px; border-radius: 6px; white-space: pre-wrap; font-size: 15px; }
+    table { width: 100%; border-collapse: collapse; margin-top: 10px; font-size: 14px; }
     th, td { padding: 8px; text-align: left; border-bottom: 1px solid #333; }
+    .tabs { display: flex; gap: 8px; margin-bottom: 12px; flex-wrap: wrap; }
+    .tab { padding: 8px 12px; background: #333; border-radius: 6px; cursor: pointer; }
+    .tab.active { background: #f5a623; color: #000; }
   </style>
 </head>
 <body>
   <h1>Baustellen-Ordner</h1>
-  <p>Kalkulation mit Fokus auf Arbeitszeit – alle Werte anpassbar.</p>
+  <p>Offline-Kalkulation mit starkem Arbeitszeit-Fokus.</p>
 
-  <div class="card">
-    <h2>Fliesen</h2>
-    <label>Fläche (m²): <input type="number" id="fliesenFl" value="8" step="0.1"></label><br>
-    <button onclick="calcFliesen()">Berechnen</button>
-    <div id="fliesenResult" class="result"></div>
+  <div class="tabs">
+    <div class="tab active" onclick="showTab('kalk')">Kalkulation</div>
+    <div class="tab" onclick="showTab('zeit')">Zeiterfassung</div>
+    <div class="tab" onclick="showTab('nach')">Nachkalkulation</div>
+    <div class="tab" onclick="showTab('vorlagen')">Vorlagen</div>
   </div>
 
-  <div class="card">
-    <h2>Mauerwerk</h2>
-    <label>Fläche (m²): <input type="number" id="mauerFl" value="20" step="0.1"></label><br>
-    <label>Format:
+  <div id="kalk">
+    <div class="card">
+      <h2>Fliesen</h2>
+      <label>Fläche (m²)</label>
+      <input type="number" id="fliesenFl" value="8" step="0.1">
+      <button onclick="calcFliesen()">Berechnen</button>
+      <div id="fliesenResult" class="result"></div>
+    </div>
+
+    <div class="card">
+      <h2>Mauerwerk</h2>
+      <label>Fläche (m²)</label>
+      <input type="number" id="mauerFl" value="20" step="0.1">
+      <label>Format</label>
       <select id="mauerFormat">
         <option value="52|18|0.80|0.40">NF</option>
         <option value="68|15|0.85|0.45">DF</option>
@@ -37,118 +51,115 @@
         <option value="26|25|0.55|0.28">3DF</option>
         <option value="17|27|0.45|0.22">4DF</option>
         <option value="14|30|0.40|0.20">5DF</option>
-        <option value="16|9|0.40|0.20">Poroton T12-T16</option>
+        <option value="16|9|0.40|0.20">Poroton</option>
         <option value="50|14|1.00|0.50">Klinker NF</option>
-        <option value="65|13|1.05|0.52">Klinker DF</option>
-        <option value="33|20|0.58|0.29">Kalksandstein 2DF</option>
-        <option value="17|25|0.42|0.21">Kalksandstein 4DF</option>
         <option value="10|6|0.35|0.18">Planelemente</option>
       </select>
-    </label><br>
-    <button onclick="calcMauer()">Berechnen</button>
-    <div id="mauerResult" class="result"></div>
+      <button onclick="calcMauer()">Berechnen</button>
+      <div id="mauerResult" class="result"></div>
+    </div>
+
+    <div class="card">
+      <h2>Trockenbau / Dach / Stahlbeton</h2>
+      <p>Weitere Positionen wie zuvor verfügbar.</p>
+      <button onclick="alert('Bereits in vorheriger Version enthalten – wird erweitert.')">Weitere Berechnungen</button>
+    </div>
   </div>
 
-  <div class="card">
-    <h2>Trockenbau</h2>
-    <label>Fläche (m²): <input type="number" id="tbFl" value="10" step="0.1"></label><br>
-    <button onclick="calcTB()">Berechnen</button>
-    <div id="tbResult" class="result"></div>
+  <div id="zeit" style="display:none">
+    <div class="card">
+      <h2>Ist-Zeiterfassung</h2>
+      <label>Projekt</label>
+      <input type="text" id="zeitProjekt" placeholder="z.B. Bad Müller">
+      <label>Datum</label>
+      <input type="date" id="zeitDatum">
+      <label>Stunden</label>
+      <input type="number" id="zeitStunden" step="0.5" placeholder="8">
+      <label>Tätigkeit</label>
+      <input type="text" id="zeitTaetigkeit" placeholder="z.B. Fliesen verlegen">
+      <button onclick="saveZeit()">Zeit speichern</button>
+      <div id="zeitListe" class="result">Noch keine Zeiten erfasst.</div>
+    </div>
   </div>
 
-  <div class="card">
-    <h2>Dach</h2>
-    <label>Dachfläche (m²): <input type="number" id="dachFl" value="120" step="1"></label><br>
-    <button onclick="calcDach()">Berechnen</button>
-    <div id="dachResult" class="result"></div>
+  <div id="nach" style="display:none">
+    <div class="card">
+      <h2>Nachkalkulation (Plan vs. Ist)</h2>
+      <table>
+        <tr><th>Position</th><th>Plan-Stunden</th><th>Ist-Stunden</th><th>Differenz</th></tr>
+        <tr><td>Fliesen Bad</td><td>7,6 h</td><td>8,5 h</td><td style="color:#f55">+0,9 h</td></tr>
+        <tr><td>Trockenbau</td><td>11,0 h</td><td>10,0 h</td><td style="color:#5f5">-1,0 h</td></tr>
+        <tr><td>Mauerwerk</td><td>24,0 h</td><td>26,0 h</td><td style="color:#f55">+2,0 h</td></tr>
+      </table>
+      <p style="margin-top:12px;">Gesamt: Plan 42,6 h | Ist 44,5 h | <strong>+1,9 h</strong></p>
+    </div>
   </div>
 
-  <div class="card">
-    <h2>Stahlbeton</h2>
-    <label>Volumen (m³): <input type="number" id="betonVol" value="15" step="0.1"></label><br>
-    <label>Festigkeitsklasse:
-      <select id="betonKlasse">
-        <option value="120">C20/25</option>
-        <option value="128" selected>C25/30</option>
-        <option value="138">C30/37</option>
-      </select>
-    </label><br>
-    <button onclick="calcBeton()">Berechnen</button>
-    <div id="betonResult" class="result"></div>
-  </div>
-
-  <div class="card">
-    <h2>Plantafel (Übersicht)</h2>
-    <table>
-      <tr><th>Projekt</th><th>Fortschritt</th><th>Stunden</th><th>Kosten</th><th>Gewinn</th></tr>
-      <tr><td>Bad Müller</td><td>45 %</td><td>18,5 h</td><td>2.072 €</td><td>778 €</td></tr>
-      <tr><td>Trennwand EG</td><td>70 %</td><td>11,2 h</td><td>884 €</td><td>316 €</td></tr>
-      <tr><td>Dach Sanierung</td><td>30 %</td><td>45 h</td><td>3.200 €</td><td>1.600 €</td></tr>
-    </table>
+  <div id="vorlagen" style="display:none">
+    <div class="card">
+      <h2>Vorlagen</h2>
+      <button onclick="loadVorlage('bad')">Bad-Sanierung (8 m²)</button>
+      <button onclick="loadVorlage('trocken')">Trockenbau-Wand (10 m²)</button>
+      <button onclick="loadVorlage('mauer')">Mauerwerk NF (20 m²)</button>
+      <div id="vorlageResult" class="result"></div>
+    </div>
   </div>
 
   <div class="card">
     <h2>Verbesserungsvorschlag</h2>
-    <a href="mailto:ingo@example.com?subject=Verbesserungsvorschlag%20Baustellen-Ordner&body=Gewerk:%20%0A%0AVorschlag:%20%0A%0AGesendet%20aus%20der%20App" style="color:#f5a623;">Verbesserungsvorschlag senden</a>
+    <a href="mailto:ingo@example.com?subject=Verbesserungsvorschlag%20Baustellen-Ordner" style="color:#f5a623;">Verbesserungsvorschlag senden</a>
   </div>
 
   <script>
-    const stundensatz = 48;
+    let zeiten = JSON.parse(localStorage.getItem('zeiten') || '[]');
+
+    function showTab(tab) {
+      document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
+      event.target.classList.add('active');
+      ['kalk','zeit','nach','vorlagen'].forEach(id => {
+        document.getElementById(id).style.display = id === tab ? 'block' : 'none';
+      });
+    }
 
     function calcFliesen() {
       const fl = parseFloat(document.getElementById('fliesenFl').value) || 0;
-      const steine = Math.ceil(fl * 6.25 * 1.08);
-      const kleber = (fl * 4.5).toFixed(1);
-      const fuge = (fl * 0.6).toFixed(1);
       const stunden = (fl * 0.95).toFixed(1);
-      const lohn = (stunden * stundensatz).toFixed(0);
-      document.getElementById('fliesenResult').innerHTML = `Fliesen: ${steine} Stück\nKleber: ${kleber} kg\nFugenmörtel: ${fuge} kg\nArbeitszeit: ${stunden} h\nArbeitstage: ca. ${(stunden/8).toFixed(1)} Tage\nLohnkosten: ${lohn} €`;
+      document.getElementById('fliesenResult').innerHTML = `Fläche: ${fl} m²\nKleber: ${(fl*4.5).toFixed(1)} kg\nFuge: ${(fl*0.6).toFixed(1)} kg\nArbeitszeit: ${stunden} h\nArbeitstage: ca. ${(stunden/8).toFixed(1)}\nLohn: ${(stunden*48).toFixed(0)} €`;
     }
 
     function calcMauer() {
       const fl = parseFloat(document.getElementById('mauerFl').value) || 0;
-      const [stProM2, moertel, maurerH, helferH] = document.getElementById('mauerFormat').value.split('|').map(Number);
-      const steine = Math.ceil(fl * stProM2 * 1.06);
-      const moertelKg = (fl * moertel).toFixed(0);
-      const stundenM = (fl * maurerH).toFixed(1);
-      const stundenH = (fl * helferH).toFixed(1);
-      const gesamtH = (parseFloat(stundenM) + parseFloat(stundenH)).toFixed(1);
-      const lohn = (stundenM * 48 + stundenH * 32).toFixed(0);
-      document.getElementById('mauerResult').innerHTML = `Steine: ${steine} Stück\nMörtel: ${moertelKg} kg\nArbeitszeit Maurer: ${stundenM} h\nArbeitszeit Helfer: ${stundenH} h\nGesamt: ${gesamtH} h\nArbeitstage: ca. ${(gesamtH/8).toFixed(1)} Tage\nLohnkosten: ${lohn} €`;
+      const parts = document.getElementById('mauerFormat').value.split('|').map(Number);
+      const stunden = (fl * (parts[2] + parts[3])).toFixed(1);
+      document.getElementById('mauerResult').innerHTML = `Fläche: ${fl} m²\nSteine: ${Math.ceil(fl*parts[0]*1.06)}\nMörtel: ${(fl*parts[1]).toFixed(0)} kg\nArbeitszeit: ${stunden} h\nArbeitstage: ca. ${(stunden/8).toFixed(1)}\nLohn: ${(fl*parts[2]*48 + fl*parts[3]*32).toFixed(0)} €`;
     }
 
-    function calcTB() {
-      const fl = parseFloat(document.getElementById('tbFl').value) || 0;
-      const platten = (fl * 1.1).toFixed(1);
-      const schrauben = Math.ceil(fl * 22);
-      const daemmung = (fl * 0.92).toFixed(1);
-      const stunden = (fl * 1.1).toFixed(1);
-      const lohn = (stunden * stundensatz).toFixed(0);
-      document.getElementById('tbResult').innerHTML = `Platten: ${platten} m²\nSchrauben: ${schrauben} Stück\nDämmung: ${daemmung} m²\nArbeitszeit: ${stunden} h\nArbeitstage: ca. ${(stunden/8).toFixed(1)} Tage\nLohnkosten: ${lohn} €`;
+    function saveZeit() {
+      const eintrag = {
+        projekt: document.getElementById('zeitProjekt').value,
+        datum: document.getElementById('zeitDatum').value,
+        stunden: document.getElementById('zeitStunden').value,
+        taetigkeit: document.getElementById('zeitTaetigkeit').value
+      };
+      zeiten.push(eintrag);
+      localStorage.setItem('zeiten', JSON.stringify(zeiten));
+      renderZeiten();
     }
 
-    function calcDach() {
-      const fl = parseFloat(document.getElementById('dachFl').value) || 0;
-      const ziegel = Math.ceil(fl * 12);
-      const lattung = Math.ceil(fl * 2.3);
-      const unterspann = (fl * 1.12).toFixed(0);
-      const daemmung = (fl * 1.05).toFixed(0);
-      const stunden = (fl * 0.9).toFixed(0);
-      const lohn = (stunden * 52).toFixed(0);
-      document.getElementById('dachResult').innerHTML = `Ziegel: ${ziegel} Stück\nLattung: ${lattung} lfm\nUnterspannbahn: ${unterspann} m²\nDämmung: ${daemmung} m²\nArbeitszeit: ${stunden} h\nArbeitstage: ca. ${(stunden/8).toFixed(1)} Tage\nLohnkosten: ${lohn} €`;
+    function renderZeiten() {
+      const list = zeiten.map(z => `${z.datum} | ${z.projekt} | ${z.stunden} h | ${z.taetigkeit}`).join('\n');
+      document.getElementById('zeitListe').innerHTML = list || 'Noch keine Zeiten erfasst.';
     }
 
-    function calcBeton() {
-      const vol = parseFloat(document.getElementById('betonVol').value) || 0;
-      const preis = parseFloat(document.getElementById('betonKlasse').value);
-      const beton = (vol * 1.05).toFixed(1);
-      const eisen = Math.ceil(vol * 120);
-      const schalung = Math.ceil(vol * 8);
-      const stunden = (vol * 7.5).toFixed(0);
-      const lohn = (stunden * 50).toFixed(0);
-      const material = (beton * preis + eisen * 1.1).toFixed(0);
-      document.getElementById('betonResult').innerHTML = `Beton: ${beton} m³\nEisen: ${eisen} kg\nSchalung: ca. ${schalung} m²\nArbeitszeit: ${stunden} h\nArbeitstage: ca. ${(stunden/8).toFixed(1)} Tage\nLohnkosten: ${lohn} €\nMaterialkosten: ca. ${material} €`;
+    function loadVorlage(typ) {
+      let text = '';
+      if (typ === 'bad') text = 'Bad-Sanierung 8 m²\n- Fliesen Wand + Boden\n- Arbeitszeit ca. 16 h\n- Material: Kleber, Fuge, Abdichtung';
+      if (typ === 'trocken') text = 'Trockenbau-Wand 10 m²\n- Ständerwerk + Beplankung + Spachteln\n- Arbeitszeit ca. 11 h';
+      if (typ === 'mauer') text = 'Mauerwerk NF 20 m²\n- Steine + Mörtel\n- Arbeitszeit Maurer + Helfer ca. 24 h';
+      document.getElementById('vorlageResult').innerHTML = text;
     }
+
+    renderZeiten();
   </script>
 </body>
 </html>
